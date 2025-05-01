@@ -1,0 +1,67 @@
+groups:
+  - name: hardware_alerts
+    rules:
+      - alert: HighCPULoad
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WARNING: High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is above 80% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+
+      - alert: CriticalCPULoad
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL: CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is above 90% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+
+      - alert: HighMemoryLoad
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WARNING: High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is above 80% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+
+      - alert: CriticalMemoryLoad
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL: Memory usage on {{ $labels.instance }}"
+          description: "Memory usage is above 90% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+
+      - alert: HighDiskUsage
+        expr: (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) / node_filesystem_size_bytes{fstype!="tmpfs"} * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "WARNING: High disk usage on {{ $labels.instance }}"
+          description: "Disk usage is above 80% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+
+      - alert: CriticalDiskUsage
+        expr: (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) / node_filesystem_size_bytes{fstype!="tmpfs"} * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL: Disk usage on {{ $labels.instance }}"
+          description: "Disk usage is above 90% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+
+  - name: website_alerts
+    rules:
+      - alert: WebsiteDown
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CRITICAL: Website down: {{ $labels.instance }}"
+          description: "Website {{ $labels.instance }} is down for more than 2 minutes"
