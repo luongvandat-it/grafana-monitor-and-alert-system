@@ -2,58 +2,88 @@ groups:
   - name: hardware_alerts
     rules:
       - alert: HighCPULoad
-        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        expr: |
+          (100 - avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+          * on(instance)
+          group_left(ip)
+          host_ip > 80
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "WARNING: High CPU usage on {{ $labels.instance }}"
-          description: "CPU usage is above 80% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+          description: "CPU usage is above 80% on server IP {{ $labels.ip }} (current value: {{ printf \"%.2f\" $value }}%)"
 
       - alert: CriticalCPULoad
-        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        expr: |
+          (100 - avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+          * on(instance)
+          group_left(ip)
+          host_ip > 90
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: "CRITICAL: CPU usage on {{ $labels.instance }}"
-          description: "CPU usage is above 90% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+          description: "CPU usage is above 90% on server IP {{ $labels.ip }} (current value: {{ printf \"%.2f\" $value }}%)"
 
       - alert: HighMemoryLoad
-        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 80
+        expr: |
+          (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100
+          * on(instance)
+          group_left(ip)
+          host_ip > 80
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "WARNING: High memory usage on {{ $labels.instance }}"
-          description: "Memory usage is above 80% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+          description: "Memory usage is above 80% on server IP {{ $labels.ip }} (current value: {{ printf \"%.2f\" $value }}%)"
 
       - alert: CriticalMemoryLoad
-        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 90
+        expr: |
+          (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100
+          * on(instance)
+          group_left(ip)
+          host_ip > 90
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: "CRITICAL: Memory usage on {{ $labels.instance }}"
-          description: "Memory usage is above 90% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+          description: "Memory usage is above 90% on server IP {{ $labels.ip }} (current value: {{ printf \"%.2f\" $value }}%)"
 
       - alert: HighDiskUsage
-        expr: (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) / node_filesystem_size_bytes{fstype!="tmpfs"} * 100 > 80
+        expr: |
+          max(
+            (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) 
+            / node_filesystem_size_bytes{fstype!="tmpfs"} * 100
+          ) by (instance, ip)
+            * on(instance)
+            group_left(ip)
+            host_ip > 80
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "WARNING: High disk usage on {{ $labels.instance }}"
-          description: "Disk usage is above 80% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+          description: "Disk usage is above 80% on server IP {{ $labels.ip }} (current value: {{ printf \"%.2f\" $value }}%)"
 
       - alert: CriticalDiskUsage
-        expr: (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) / node_filesystem_size_bytes{fstype!="tmpfs"} * 100 > 90
+        expr: |
+          max(
+            (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) 
+            / node_filesystem_size_bytes{fstype!="tmpfs"} * 100
+          ) by (instance, ip)
+            * on(instance)
+            group_left(ip)
+            host_ip > 90
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: "CRITICAL: Disk usage on {{ $labels.instance }}"
-          description: "Disk usage is above 90% on instance {{ $labels.instance }} (current value: {{ $value }}%)"
+          description: "Disk usage is above 90% on server IP {{ $labels.ip }} (current value: {{ printf \"%.2f\" $value }}%)"
 
   - name: website_alerts
     rules:

@@ -1,2 +1,7 @@
 grafana.ini
 data
+node_modules
+.env
+log
+*.log
+host_ip.prom

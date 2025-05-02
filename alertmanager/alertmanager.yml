@@ -1,0 +1,23 @@
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'email-smtp.ap-southeast-1.amazonaws.com:587'
+  smtp_from: 'odoo-noreply@odoocloud.sh'
+  smtp_auth_username: 'username'
+  smtp_auth_password: 'password'
+  smtp_require_tls: true
+
+route:
+  group_by: ['alertname']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 1h
+  receiver: 'webhook-email'
+
+receivers:
+- name: 'webhook-email'
+  webhook_configs:
+  - url: 'http://middleware_server:5001/grafana'
+    send_resolved: true
+  email_configs:
+  - to: 'datluong@dayoneteams.com'
+    send_resolved: true
