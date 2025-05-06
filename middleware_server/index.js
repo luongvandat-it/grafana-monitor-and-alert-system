@@ -7,14 +7,15 @@ const LARK_WEBHOOK_URL = process.env.LARK_WEBHOOK_URL;
 
 const STATE_ICON = {
   firing: '🚨',
+  resolved: '✅'
 };
 
 app.use(express.json());
 
 app.post('/grafana', async (req, res) => {
   const data = req.body;
-  const alerts = data.alerts || [];
   const state = (data.status || 'unknown').toLowerCase();
+  const alerts = data.alerts || [];
   const icon = STATE_ICON[state] || '❔';
 
   const messages = alerts.map(alert => {
@@ -24,7 +25,7 @@ app.post('/grafana', async (req, res) => {
     const description = annotations.description || '';
 
     return (
-      `${icon} ${alertname} ${icon}\n` +
+      `${icon} ${alertname} ${state === 'resolved' ? 'RESOLVED' : ''} ${icon}\n` +
       `${description}\n`
     );
   });

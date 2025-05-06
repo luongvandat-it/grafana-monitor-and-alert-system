@@ -89,9 +89,9 @@ groups:
     rules:
       - alert: WebsiteDown
         expr: probe_success == 0
-        for: 2m
+        for: 5m
         labels:
           severity: critical
         annotations:
           summary: "CRITICAL: Website down: {{ $labels.instance }}"
-          description: "Website {{ $labels.instance }} is down for more than 2 minutes"
+          description: "Website {{ $labels.instance }} is down for more than 5 minutes"

@@ -25,15 +25,13 @@ Ensure the following prerequisites are in place before deployment:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/DayoneTeams/monitor_system.git &&
-cd monitor_system
+git clone git@github.com:dayoneteams/odoocloud-monitor.git && cd monitor_system
 ```
 
 ### 2. Initialize
 
 ```bash
-chmod +x init.sh
-./init.sh
+chmod +x init.sh && ./init.sh
 ```
 ![Init](./public/init_command.png)
 
@@ -119,12 +117,29 @@ systemctl restart nginx
 ```bash
 docker ps
 ```
-
+![Containers](./public/docker_ps.png)
 ### 2. Access Grafana
 
 Visit your domain:
 ![Grafana](./public/granafa_ui.png)
 
+## ▶️ Demo
+### 1. Monitoring
+- Domains
+![Domains](./public/monitor_domains.png)
+
+- Hardware
+![Hardware](./public/monitor_hardware.png)
+
+- Nginx and Docker logs
+![Logs](./public/monitor_logs.png)
+
+2. Alerting
+- Webhook
+![Webhook](./public/alert_lark.png)
+
+- Email
+![Email](./public/alert_mail.png)
 ## 🔧 Future Enhancements
 
 - Check SMTP Config Duplication: Look into why both Alertmanager and Grafana need separate SMTP settings. Maybe it's just how modules work, or maybe it's duplicated.

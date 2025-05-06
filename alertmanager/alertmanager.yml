@@ -1,10 +1,10 @@
-global:
-  resolve_timeout: 5m
-  smtp_smarthost: 'email-smtp.ap-southeast-1.amazonaws.com:587'
-  smtp_from: 'odoo-noreply@odoocloud.sh'
-  smtp_auth_username: 'username'
-  smtp_auth_password: 'password'
-  smtp_require_tls: true
+# global:
+#   resolve_timeout: 5m
+#   smtp_smarthost: 'email-smtp.ap-southeast-1.amazonaws.com:587'
+#   smtp_from: 'odoo-noreply@odoocloud.sh'
+#   smtp_auth_username: 'username'
+#   smtp_auth_password: 'password'
+#   smtp_require_tls: true
 
 route:
   group_by: ['alertname']
@@ -18,6 +18,10 @@ receivers:
   webhook_configs:
   - url: 'http://middleware_server:5001/grafana'
     send_resolved: true
-  email_configs:
-  - to: 'datluong@dayoneteams.com'
-    send_resolved: true
+  # email_configs:
+  # - to: 'datluong@dayoneteams.com'
+  #   send_resolved: true
+  # - to: 'hautran@dayoneteams.com'
+  #   send_resolved: true
+  # - to: 'traitran@dayoneteams.com'
+  #   send_resolved: true
